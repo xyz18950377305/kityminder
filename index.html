@@ -8,271 +8,242 @@
 
     <script src="import.js?pack=index"></script>
 
+    <link href="ui/theme/default/css/default.all.css" type="text/css" rel="stylesheet" />
     <link href="favicon.ico" type="image/x-icon" rel="shortcut icon">
 
     <style>
-        * {
-            box-sizing: border-box;
-        }
-
-        body, html {
+        /* 页面骨架：仿编辑器顶栏 + 主菜单面板风格 */
+        html, body {
             margin: 0;
             padding: 0;
             height: 100%;
-            font-family: "Helvetica Neue", "Microsoft YaHei", "PingFang SC", sans-serif;
-            background: #f2f4f7;
-            color: #333;
-            font-size: 14px;
+            background: #f6f7f9;
+            font-family: 'Hiragino Sans GB', 'Arial', 'Microsoft Yahei';
         }
 
-        .container {
-            max-width: 960px;
-            margin: 0 auto;
-            padding: 24px 16px 48px;
-        }
-
-        .page-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 20px;
-        }
-
-        .page-header h1 {
-            font-size: 22px;
-            margin: 0;
-            font-weight: 600;
-        }
-
-        .page-header h1 .logo-dot {
-            display: inline-block;
-            width: 12px;
-            height: 12px;
-            border-radius: 50%;
-            background: #37a0d3;
-            margin-right: 8px;
-        }
-
-        .toolbar {
-            display: flex;
-            gap: 8px;
-        }
-
-        .btn {
-            display: inline-block;
-            border: 1px solid #d0d7de;
-            background: #fff;
-            color: #333;
-            border-radius: 6px;
-            padding: 6px 14px;
-            font-size: 13px;
-            cursor: pointer;
-            text-decoration: none;
-            line-height: 1.5;
+        /* 顶栏：与编辑器 #panel 一致 */
+        .page-topbar {
+            height: 40px;
+            background: #393f4f;
+            position: relative;
             user-select: none;
-        }
-
-        .btn:hover {
-            background: #f6f8fa;
-        }
-
-        .btn.primary {
-            background: #37a0d3;
-            border-color: #37a0d3;
-            color: #fff;
-        }
-
-        .btn.primary:hover {
-            background: #2e8fbd;
-        }
-
-        .btn.danger {
-            color: #c0392b;
-        }
-
-        .breadcrumb {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            padding: 10px 14px;
-            background: #fff;
-            border: 1px solid #e5e9ef;
-            border-radius: 8px 8px 0 0;
-            font-size: 13px;
-        }
-
-        .breadcrumb a {
-            color: #37a0d3;
-            text-decoration: none;
-            cursor: pointer;
-            padding: 2px 4px;
-            border-radius: 4px;
-        }
-
-        .breadcrumb a:hover {
-            background: #eef6fb;
-        }
-
-        .breadcrumb .spliter {
-            color: #b6bec9;
-            margin: 0 4px;
-        }
-
-        .breadcrumb .current {
-            padding: 2px 4px;
-            color: #555;
-        }
-
-        .file-table {
-            width: 100%;
-            border-collapse: collapse;
-            background: #fff;
-            border: 1px solid #e5e9ef;
-            border-top: none;
-            border-radius: 0 0 8px 8px;
             overflow: hidden;
         }
 
-        .file-table th, .file-table td {
-            text-align: left;
-            padding: 10px 14px;
-            border-bottom: 1px solid #f0f2f5;
-        }
-
-        .file-table th {
-            font-size: 12px;
-            color: #8a94a3;
-            font-weight: 500;
-            background: #fafbfc;
-        }
-
-        .file-table tr:last-child td {
-            border-bottom: none;
-        }
-
-        .file-table tbody tr {
-            cursor: default;
-        }
-
-        .file-table tbody tr:hover {
-            background: #f7fafd;
-        }
-
-        .file-name {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .file-icon {
-            width: 26px;
-            height: 26px;
-            border-radius: 6px;
-            flex-shrink: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-            color: #fff;
-            font-weight: 700;
-        }
-
-        .file-icon.km {
-            background: #f5a623;
-        }
-
-        .file-icon.other {
-            background: #9aa7b5;
-        }
-
-        .file-icon.dir {
-            background: #58a9dc;
-        }
-
-        .file-name .name-text {
-            word-break: break-all;
-        }
-
-        .file-actions {
-            white-space: nowrap;
-        }
-
-        .file-actions a {
-            color: #37a0d3;
-            text-decoration: none;
-            margin-right: 10px;
+        .page-topbar .main-menu-btn-like {
+            display: block;
+            float: left;
+            height: 40px;
+            line-height: 40px;
+            padding: 0 30px 0 15px;
+            background-color: hsl(0, 95%, 75%);
             cursor: pointer;
-            font-size: 12px;
+            position: relative;
         }
 
-        .file-actions a:hover {
+        .page-topbar .main-menu-btn-like:hover {
+            background-color: hsl(0, 95%, 80%);
+        }
+
+        .page-topbar .main-menu-btn-like:after {
+            content: ' ';
+            display: block;
+            position: absolute;
+            right: 18px;
+            top: 17px;
+            width: 0;
+            height: 0;
+            border: 6px solid;
+            border-color: white transparent transparent transparent;
+        }
+
+        .page-topbar .main-menu-btn-like .fui-label {
+            height: 40px;
+            line-height: 40px;
+            font-size: 14px;
+            color: white;
+        }
+
+        .page-topbar .topbar-title {
+            color: #999;
+            font-size: 12px;
+            line-height: 40px;
+            display: inline-block;
+            margin-left: 15px;
+            vertical-align: top;
+        }
+
+        .page-topbar .topbar-actions {
+            float: right;
+            height: 40px;
+        }
+
+        .page-topbar .topbar-actions a {
+            display: inline-block;
+            height: 40px;
+            line-height: 40px;
+            padding: 0 15px;
+            color: #cfd4dd;
+            font-size: 13px;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+        .page-topbar .topbar-actions a:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .page-topbar .topbar-actions a.primary {
+            background: hsl(0, 95%, 75%);
+            color: white;
+        }
+
+        .page-topbar .topbar-actions a.primary:hover {
+            background: hsl(0, 95%, 78%);
+        }
+
+        /* 面板：仿 #main-menu 白色面板 */
+        .page-panel {
+            width: 760px;
+            margin: 40px auto;
+            background: white;
+            box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+            border-radius: 2px;
+        }
+
+        .page-panel .panel-title {
+            height: 40px;
+            line-height: 40px;
+            border-bottom: 1px solid #eee;
+            padding: 0 15px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        /* 文件区：完全复用原版 .netdisk-finder 样式 */
+        .page-panel .netdisk-finder {
+            position: relative;
+            height: 480px;
+            padding: 10px 15px;
+            box-sizing: border-box;
+        }
+
+        .page-panel .netdisk-finder .file-list {
+            top: 61px;
+        }
+
+        /* 补充：原版没有的操作图标（新建脑图/导入） */
+        .page-panel .netdisk-finder .head .control .button.new-mind,
+        .page-panel .netdisk-finder .head .control .button.import {
+            background: none;
+            color: #717B94;
+            cursor: pointer;
+            text-align: center;
+        }
+
+        .page-panel .netdisk-finder .head .control .button.new-mind {
+            font-size: 18px;
+            line-height: 28px;
+        }
+
+        .page-panel .netdisk-finder .head .control .button.import {
+            width: auto;
+            padding: 0 10px;
+            font-size: 13px;
+            line-height: 28px;
+        }
+
+        /* 行尾操作链接（原版行内只有重命名按钮） */
+        .file-list-item .row-actions {
+            display: inline-block;
+            float: right;
+            opacity: 0;
+            transition: opacity ease .2s;
+            height: 20px;
+        }
+
+        .file-list-item:hover .row-actions {
+            opacity: 1;
+        }
+
+        .file-list-item .row-actions a {
+            color: #4a90d3;
+            font-size: 12px;
+            text-decoration: none;
+            margin-left: 10px;
+            cursor: pointer;
+        }
+
+        .file-list-item .row-actions a.del {
+            color: #d34a4a;
+        }
+
+        .file-list-item .row-actions a:hover {
             text-decoration: underline;
         }
 
-        .file-actions a.del {
-            color: #c0392b;
-        }
-
-        .muted {
-            color: #8a94a3;
+        /* 底部说明 */
+        .page-panel .panel-foot {
+            border-top: 1px solid #eee;
+            background: #fcfcfc;
+            padding: 10px 15px;
+            color: #aaa;
             font-size: 12px;
-        }
-
-        .empty {
-            text-align: center;
-            color: #8a94a3;
-            padding: 48px 0 !important;
-        }
-
-        .storage-tip {
-            margin-top: 14px;
-            color: #a4adb8;
-            font-size: 12px;
-            text-align: center;
+            line-height: 1.6;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <div class="page-header">
-        <h1><span class="logo-dot"></span>我的文档</h1>
-        <div class="toolbar">
-            <a class="btn primary" id="btn-new">＋ 新建脑图</a>
-            <a class="btn" id="btn-mkdir">新建文件夹</a>
-            <a class="btn" id="btn-import">导入文件</a>
-            <input type="file" id="import-input" multiple style="display:none">
+<div class="page-topbar">
+    <a class="main-menu-btn-like" id="topbar-brand"><span class="fui-label">脑图</span></a>
+    <span class="topbar-title">我的文档</span>
+    <div class="topbar-actions">
+        <a id="topbar-import">导入</a>
+        <a class="primary" id="topbar-new">＋ 新建脑图</a>
+    </div>
+</div>
+
+<div class="page-panel">
+    <div class="panel-title">文件管理</div>
+
+    <div class="netdisk-finder" id="finder">
+        <div class="head">
+            <div class="control">
+                <a class="button new-mind" id="btn-new" title="新建脑图">＋</a>
+                <a class="button mkdir" id="btn-mkdir" title="新建文件夹"></a>
+                <a class="button import" id="btn-import" title="导入文件">导入</a>
+                <a class="button recycle" id="btn-recycle" title="回收站"></a>
+                <a class="button recycle-clear" id="btn-recycle-clear" title="清空回收站"></a>
+                <input type="file" id="import-input" multiple style="display:none">
+            </div>
+            <div class="nav" id="nav"></div>
         </div>
+        <ul class="file-list" id="file-list">
+            <li class="empty">加载中...</li>
+        </ul>
     </div>
 
-    <div class="breadcrumb" id="breadcrumb"></div>
-    <table class="file-table">
-        <thead>
-            <tr>
-                <th style="width:55%">名称</th>
-                <th style="width:20%">修改时间</th>
-                <th style="width:10%">大小</th>
-                <th style="width:15%">操作</th>
-            </tr>
-        </thead>
-        <tbody id="file-list">
-            <tr><td class="empty" colspan="4">加载中...</td></tr>
-        </tbody>
-    </table>
-
-    <p class="storage-tip">所有脑图保存在本浏览器的本地存储（IndexedDB）中，无需登录，无需服务器。清除浏览器数据会删除保存的脑图，请及时导出备份。</p>
+    <div class="panel-foot">
+        所有脑图保存在本浏览器的本地存储（IndexedDB）中，无需登录、无需服务器。删除的文件进入回收站，可在回收站中恢复或清空。清除浏览器数据会删除保存的脑图，请及时导出备份。
+    </div>
 </div>
 
 <script>
 (function() {
 
     var BASE = fio.local.BASE;
-    var currentDir = BASE;
+    var RECYCLE = BASE + '/.recycle';
 
     var TEXT_EXTENSIONS = ['.km', '.json', '.txt', '.md', '.mm'];
 
-    var $breadcrumb = $('#breadcrumb');
+    var currentDir = BASE;
+    var inRecycle = false;
+
+    var $nav = $('#nav');
     var $list = $('#file-list');
+    var $finder = $('#finder');
 
     /* ---------------- 路径与格式 ---------------- */
 
@@ -286,20 +257,10 @@
     }
 
     function formatSize(size) {
-        if (size == null) return '-';
+        if (size == null) return '';
         if (size < 1024) return size + ' B';
         if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
         return (size / 1024 / 1024).toFixed(2) + ' MB';
-    }
-
-    function formatTime(time) {
-        if (!time) return '-';
-        var d = new Date(time);
-        function pad(n) {
-            return n < 10 ? '0' + n : n;
-        }
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
-            ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
     }
 
     function showError(e) {
@@ -307,22 +268,39 @@
         alert('操作失败：' + msg);
     }
 
-    /* ---------------- 渲染 ---------------- */
+    /* ---------------- 渲染（原版 netdiskfinder 的结构与样式） ---------------- */
 
-    function renderBreadcrumb() {
-        $breadcrumb.empty();
-        var home = $('<a></a>').text('我的文档').data('path', BASE).appendTo($breadcrumb);
+    function renderNav() {
+        $nav.empty();
+
+        if (inRecycle) {
+            $nav.append('<a class="dir-back" title="返回">Back</a>');
+            $nav.append('<span class="my-document"></span>');
+            $nav.append('<span class="spliter"></span>');
+            $nav.append('<a data-path="' + RECYCLE + '">回收站</a>');
+            $finder.addClass('recycle-bin');
+            return;
+        }
+
+        $finder.removeClass('recycle-bin');
+
+        if (currentDir != BASE) {
+            $nav.append('<a class="dir-back" title="返回">Back</a>');
+        } else {
+            $nav.append('<span class="my-document" title="我的文档"></span>');
+        }
+
         var rest = currentDir.substr(BASE.length);
         var parts = rest.split('/');
         var processPath = BASE;
         parts.forEach(function(part) {
             if (!part) return;
             processPath += '/' + part;
-            $breadcrumb.append('<span class="spliter">/</span>');
+            $nav.append('<span class="spliter"></span>');
             if (processPath == currentDir) {
-                $breadcrumb.append('<span class="current"></span>').find('.current:last').text(part);
+                $nav.append('<span class="current-dir"></span>').find('.current-dir:last').text(part);
             } else {
-                $('<a></a>').text(part).data('path', processPath).appendTo($breadcrumb);
+                $('<a></a>').text(part).data('path', processPath).appendTo($nav);
             }
         });
     }
@@ -330,13 +308,15 @@
     function renderList(files) {
         $list.empty();
 
-        /* 隐藏内部回收站目录（编辑器里的回收站入口可见） */
-        files = files.filter(function(file) {
-            return file.path != BASE + '/.recycle';
-        });
+        /* 根目录下隐藏内部回收站目录 */
+        if (!inRecycle) {
+            files = files.filter(function(file) {
+                return file.path != RECYCLE;
+            });
+        }
 
         if (!files.length) {
-            $list.append('<tr><td class="empty" colspan="4">此目录为空，点击右上角「新建脑图」开始创建</td></tr>');
+            $list.append('<li class="empty">' + (inRecycle ? '回收站是空的' : '此目录为空，点击右上角「新建脑图」开始创建') + '</li>');
             return;
         }
 
@@ -347,60 +327,130 @@
 
         files.forEach(function(file) {
             var info = fio.file.anlysisPath(file.path);
-            var $tr = $('<tr></tr>').appendTo($list);
-            var $name = $('<td></td>').addClass('file-name').appendTo($tr);
 
-            var $icon = $('<span class="file-icon"></span>');
-            if (file.isDir) {
-                $icon.addClass('dir').text('D');
-            } else if (info.extension == '.km' || info.extension == '.json') {
-                $icon.addClass('km').text('KM');
-            } else {
-                $icon.addClass('other').text((info.extension || '?').substr(1, 3).toUpperCase());
-            }
-            $name.append($icon);
-            $name.append($('<span class="name-text"></span>').text(file.filename));
+            var $li = $('<li></li>')
+                .addClass('file-list-item')
+                .addClass(file.isDir ? 'dir' : 'file')
+                .appendTo($list);
 
-            $('<td></td>').addClass('muted').text(formatTime(file.modifyTime)).appendTo($tr);
-            $('<td></td>').addClass('muted').text(file.isDir ? '-' : formatSize(file.size)).appendTo($tr);
+            $li.append('<span class="icon"></span>');
+            $li.append($('<span class="filename"></span>').text(file.filename));
 
-            var $actions = $('<td class="file-actions"></td>').appendTo($tr);
-            if (file.isDir) {
-                $('<a></a>').text('打开').click(function() {
-                    listDir(file.path);
+            /* 行内重命名按钮（原版样式） */
+            if (!inRecycle) {
+                var $rename = $('<a class="rename-button" title="重命名"></a>');
+                $rename.click(function(e) {
+                    e.stopPropagation();
+                    startRename($li, file);
+                });
+                $li.append($rename);
+
+                var $actions = $('<span class="row-actions"></span>');
+                if (file.isDir) {
+                    $('<a></a>').text('打开').click(function(e) {
+                        e.stopPropagation();
+                        listDir(file.path);
+                    }).appendTo($actions);
+                } else {
+                    $('<a></a>').text('打开').click(function(e) {
+                        e.stopPropagation();
+                        openFile(file.path);
+                    }).appendTo($actions);
+                    if (info.extension == '.km' || info.extension == '.json') {
+                        $('<a></a>').text('下载').click(function(e) {
+                            e.stopPropagation();
+                            downloadFile(file);
+                        }).appendTo($actions);
+                    }
+                }
+                $('<a class="del"></a>').text(inRecycle ? '彻底删除' : '删除').click(function(e) {
+                    e.stopPropagation();
+                    inRecycle ? purgeEntry(file) : deleteEntry(file);
                 }).appendTo($actions);
-            } else {
-                $('<a></a>').text('打开').click(function() {
-                    openFile(file.path);
-                }).appendTo($actions);
+                $li.append($actions);
             }
-            $('<a></a>').text('重命名').click(function() {
-                renameEntry(file);
-            }).appendTo($actions);
-            if (!file.isDir) {
-                $('<a></a>').text('下载').click(function() {
-                    downloadFile(file);
-                }).appendTo($actions);
-            }
-            $('<a class="del"></a>').text('删除').click(function() {
-                deleteEntry(file);
-            }).appendTo($actions);
 
-            $tr.dblclick(function() {
+            $li.dblclick(function() {
+                if (inRecycle) return;
                 if (file.isDir) listDir(file.path);
                 else openFile(file.path);
             });
         });
     }
 
+    /* 行内重命名（仿原版 netdiskfinder 的交互） */
+    function startRename($li, file) {
+        var info = fio.file.anlysisPath(file.filename);
+
+        $li.find('span.filename').remove();
+        $li.addClass('renaming');
+
+        var $input = $('<input type="text">')
+            .val(file.filename)
+            .appendTo($li);
+
+        setTimeout(function() {
+            $input[0].select();
+        });
+
+        $input.on('keydown', function(e) {
+            if (e.keyCode == 13) confirm();
+            if (e.keyCode == 27) {
+                e.stopPropagation();
+                cancel();
+            }
+        }).on('blur', cancel).on('click', function(e) {
+            e.stopPropagation();
+        });
+
+        function reset(filename) {
+            $input.remove();
+            $li.removeClass('renaming');
+            $li.find('.icon').after($('<span class="filename"></span>').text(filename));
+        }
+
+        function cancel() {
+            reset(file.filename);
+        }
+
+        function confirm() {
+            var newName = $input.val();
+            if (!newName || newName == file.filename) return cancel();
+
+            if (!file.isDir && info.extension != fio.file.anlysisPath(newName).extension) {
+                $input.addClass('invalid-name');
+                setTimeout(function() {
+                    $input.removeClass('invalid-name');
+                }, 500);
+                return $input[0].select();
+            }
+
+            var newPath = fio.local.joinPath(fio.file.anlysisPath(file.path).parentPath, newName);
+            fio.file.move({
+                path: file.path,
+                newPath: newPath,
+                ondup: fio.file.DUP_FAIL
+            }).then(function() {
+                file.filename = newName;
+                file.path = newPath;
+                reset(newName);
+                listDir(currentDir);
+            })['catch'](function() {
+                showError(new Error('目标名称已存在'));
+                cancel();
+            });
+        }
+    }
+
     /* ---------------- 数据操作 ---------------- */
 
     function listDir(path) {
+        inRecycle = normalize(path) == RECYCLE;
         return fio.file.list({
             path: path
         }).then(function(files) {
             currentDir = normalize(path);
-            renderBreadcrumb();
+            renderNav();
             renderList(files);
         })['catch'](showError);
     }
@@ -433,7 +483,8 @@
             content: content,
             ondup: fio.file.DUP_FAIL
         }).then(function() {
-            openFile(path);
+            /* 只刷新列表，不自动打开，留在管理页 */
+            listDir(currentDir);
         })['catch'](function(e) {
             showError(new Error('已存在同名文件'));
         });
@@ -451,36 +502,22 @@
         });
     }
 
-    function renameEntry(file) {
-        var newName = prompt('请输入新名称：', file.filename);
-        if (!newName || newName == file.filename) return;
-
-        var info = fio.file.anlysisPath(file.filename);
-        var newInfo = fio.file.anlysisPath(newName);
-        if (info.extension != newInfo.extension) {
-            alert('不能修改文件扩展名');
-            return;
-        }
-
-        var newPath = fio.local.joinPath(fio.file.anlysisPath(file.path).parentPath, newName);
-        fio.file.move({
-            path: file.path,
-            newPath: newPath,
-            ondup: fio.file.DUP_FAIL
-        }).then(function() {
-            listDir(currentDir);
-        })['catch'](function() {
-            showError(new Error('目标名称已存在'));
-        });
-    }
-
     function deleteEntry(file) {
         if (!confirm('确定要把「' + file.filename + '」移入回收站吗？')) return;
-        /* 本地文件系统移动时会自动补建 .recycle 父目录，无需先创建 */
+        /* 本地文件系统移动时会自动补建 .recycle 父目录 */
         return fio.file.move({
             path: file.path,
-            newPath: BASE + '/.recycle/' + file.filename,
+            newPath: RECYCLE + '/' + file.filename,
             ondup: fio.file.DUP_RENAME
+        }).then(function() {
+            listDir(currentDir);
+        })['catch'](showError);
+    }
+
+    function purgeEntry(file) {
+        if (!confirm('彻底删除「' + file.filename + '」？此操作不可恢复。')) return;
+        fio.file['delete']({
+            path: file.path
         }).then(function() {
             listDir(currentDir);
         })['catch'](showError);
@@ -553,17 +590,48 @@
 
     /* ---------------- 事件绑定 ---------------- */
 
-    $breadcrumb.delegate('a', 'click', function(e) {
-        listDir($(e.target).data('path'));
+    $nav.delegate('a', 'click', function(e) {
+        var $target = $(e.target);
+        if ($target.hasClass('dir-back')) {
+            if (inRecycle) {
+                listDir(BASE);
+            } else {
+                var parts = currentDir.split('/');
+                parts.pop();
+                parts.pop();
+                listDir(parts.join('/'));
+            }
+            return;
+        }
+        var path = $target.data('path');
+        if (path) listDir(path);
     });
 
     $('#btn-new').click(newMindmap);
+    $('#topbar-new').click(newMindmap);
     $('#btn-mkdir').click(mkdir);
     $('#btn-import').click(function() {
         $('#import-input').val('').click();
     });
+    $('#topbar-import').click(function() {
+        $('#import-input').val('').click();
+    });
     $('#import-input').on('change', function() {
         if (this.files.length) importFiles(this.files);
+    });
+    $('#btn-recycle').click(function() {
+        listDir(RECYCLE);
+    });
+    $('#btn-recycle-clear').click(function() {
+        if (!confirm('确定清空回收站？此操作不可恢复。')) return;
+        fio.file['delete']({
+            path: RECYCLE
+        }).then(function() {
+            listDir(RECYCLE);
+        })['catch'](showError);
+    });
+    $('#topbar-brand').click(function() {
+        listDir(BASE);
     });
 
     /* ---------------- 启动 ---------------- */

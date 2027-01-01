@@ -53,13 +53,6 @@ KityMinder.registerUI('menu/default', function(minder) {
                 return $netdisk.open(decodeURIComponent(fileMatch[1]));
             }
 
-            var pattern = /(?:shareId|share_id)=(\w+)([&#]|$)/;
-            var match = pattern.exec(window.location) || pattern.exec(document.referrer);
-
-            if (match) {
-                return;
-            }
-
             // 检查最近文件 / 草稿箱
             fio.user.check().then(function(user) {
                 var draft = $draft.last();
