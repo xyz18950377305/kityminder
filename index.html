@@ -330,6 +330,11 @@
     function renderList(files) {
         $list.empty();
 
+        /* 隐藏内部回收站目录（编辑器里的回收站入口可见） */
+        files = files.filter(function(file) {
+            return file.path != BASE + '/.recycle';
+        });
+
         if (!files.length) {
             $list.append('<tr><td class="empty" colspan="4">此目录为空，点击右上角「新建脑图」开始创建</td></tr>');
             return;
@@ -471,14 +476,11 @@
 
     function deleteEntry(file) {
         if (!confirm('确定要把「' + file.filename + '」移入回收站吗？')) return;
-        fio.file.mkdir({
-            path: BASE + '/.recycle'
-        }).then(function() {
-            return fio.file.move({
-                path: file.path,
-                newPath: BASE + '/.recycle/' + file.filename,
-                ondup: fio.file.DUP_RENAME
-            });
+        /* 本地文件系统移动时会自动补建 .recycle 父目录，无需先创建 */
+        return fio.file.move({
+            path: file.path,
+            newPath: BASE + '/.recycle/' + file.filename,
+            ondup: fio.file.DUP_RENAME
         }).then(function() {
             listDir(currentDir);
         })['catch'](showError);

@@ -327,6 +327,9 @@ KityMinder.registerUI('widget/netdiskfinder', function(minder) {
         function createRecycleBin() {
             return fio.file.mkdir({
                 path: recyclePath
+            })['catch'](function() {
+                /* 回收站目录已存在时直接忽略 */
+                return true;
             });
         }
 
@@ -477,8 +480,8 @@ KityMinder.registerUI('widget/netdiskfinder', function(minder) {
                     for (var i = 0; i < files.length; i++) {
                         if (files[i].path == recyclePath) {
                             recycleReady = Promise.resolve(true);
+                            break;
                         }
-                        break;
                     }
                     recycleReady = recycleReady || createRecycleBin();
                 }
