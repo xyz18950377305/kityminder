@@ -14,16 +14,41 @@ KityMinder 基于 SVG 技术实现，支持绝大多数的主流浏览器，包�
 3. Safari
 4. Internet Explorer 10 或以上
 
-## 线上版本
+## 纯前端部署版
 
-产品地址：[http://naotu.baidu.com](http://naotu.baidu.com)
+本仓库已改造为**纯前端**版本：无任何后端语言（PHP 等）、无需百度网盘登录。
+
+* 脑图数据保存在浏览器本地存储（IndexedDB）中，路径结构保持 `/apps/kityminder/...`；
+* `index.html` 为文件管理页：新建脑图、新建文件夹、导入、重命名、删除（移入回收站）、下载；
+* `edit.html` 为编辑页，可通过 `edit.html?file=/apps/kityminder/xxx.km` 直接打开指定文件；
+* 「导出到本地」等下载功能使用纯前端 Blob 下载，不再依赖 `download.php`；
+* 分享（share.php / viewshare / m-share）相关后端与页面已移除。
+
+### 部署
+
+整个目录是纯静态资源，使用任意静态文件服务器即可，例如：
+
+```bash
+cd kityminder
+python -m http.server 8080
+# 或
+npx http-server -p 8080
+```
+
+然后访问 `http://localhost:8080/index.html`。
+
+> 注意：脑图数据保存在浏览器 IndexedDB 中，按域名隔离。清除浏览器数据会删除保存的脑图，请定期「导出到本地」备份。
 
 ## 二次开发
 
-> 不建议直接使用百度脑图仓库进行二次开发。
->
-> 需要脑图可视化需求的，可以基于 [kityminder-core](https://github.com/fex-team/kityminder-core) 进行二次开发；
-> 需要脑图编辑需求的，可以使用 [kityminder-editor](https://github.com/fex-team/kityminder-editor) 进行二次开发。
+### 依赖
+
+* `lib/bower/codemirror` - 备注窗口使用的代码编辑器
+* `lib/fio` - 前端 IO 操作中间件（`lib/local-fs.js` 提供本地 IndexedDB provider）
+* `lib/fui` - 基础 UI 组件库
+* `lib/kity` - 前端 SVG 库
+* `lib/marked` - Markdown 渲染支持
+* `lib/exporter.js` - 纯前端 XMind / FreeMind 导出（`lib/svg-polyfill.js` 为现代浏览器 SVG 兼容补丁）
 
 ### 依赖
 
@@ -41,7 +66,7 @@ git clone https://github.com/fex-team/kityminder.git
 
 ### 安装
 
-要在本地运行百度脑图，需要先安装一下开发工具：[git](http://git-scm.com)、[node](http://nodejs.org/)、[bower](http://bower.io/)
+要在本地运行，需要先安装开发工具：[git](http://git-scm.com)、[node](http://nodejs.org/)
 
 建议 `fork` 本仓库后进行二次开发。`fork` 操作完成后，会在您的 github 账户下创建一个 kityminder 的副本。接下来可以克隆到本地。
 
@@ -57,22 +82,9 @@ git submodule init
 git submodule update
 ```
 
-然后安装项目的依赖项。
-
-```bash
-npm install
-bower install
-```
-
-### 构建
-
-依赖安装完成，使用 `grunt` 进行构建：
-
-```bash
-grunt
-```
-
-运行完成后，会发现生成了 `dist` 目录，里面就是可运行的 kityminder。
+开发状态下直接用静态服务器访问源码目录即可（`import.js` 会自动按页加载脚本）。
+样式修改后需要重新编译 LESS（`ui/theme/default/css/` 下执行 `lessc import.less default.all.css`）；
+需要压缩合并产物时再执行 `grunt` 构建 `dist` 目录。
 
 ## 联系我们
 

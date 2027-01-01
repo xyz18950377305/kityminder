@@ -23,13 +23,11 @@ KityMinder.registerUI('topbar/quickvisit', function (minder) {
     }
 
     var $new = btn('new'),
-        $save = btn('save'),
-        $share = btn('share');
+        $save = btn('save');
 
     var ret = {
         $new: $new,
-        $save: $save,
-        $share: $share
+        $save: $save
     };
 
     minder.on('uiready', function quickVisit() {
@@ -55,20 +53,11 @@ KityMinder.registerUI('topbar/quickvisit', function (minder) {
             minder.getUI('menu/save/netdisk').quickSave();
         }
 
-        function quickShare() {
-            var $menu = minder.getUI('menu/menu');
-            $menu.$tabs.select(3);
-            $menu.show();
-        }
-
-
         $new.click(quickNew);
         $save.click(quickSave);
-        $share.click(quickShare);
 
         minder.addShortcut('ctrl+alt+n', quickNew);
         minder.addShortcut('ctrl+s', quickSave);
-        minder.addShortcut('ctrl+alt+s', quickShare);
         minder.addShortcut('ctrl+shift+s', function() {
             var $menu = minder.getUI('menu/menu');
             $menu.$tabs.select(2);
@@ -78,7 +67,6 @@ KityMinder.registerUI('topbar/quickvisit', function (minder) {
         ret.ready = true;
         ret.quickNew = quickNew;
         ret.quickSave = quickSave;
-        ret.quickShare = quickShare;
 
     });
 

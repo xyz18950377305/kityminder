@@ -2,303 +2,574 @@
 <html>
 <head>
     <meta charset="utf-8">
-    <meta name="title" content="百度脑图（KityMinder） - 控制创意，如此简单">
-    <meta name="keyword" content="kityminder,脑图,思维导图,kity,svg,minder,百度,fex,前端,在线">
-    <meta name="description" content="百度脑图，便捷的脑图编辑工具 - 控制创意，如此简单。让您在线上直接创建、保存并分享你的思路。免安装 云存储 易分享 体验舒适 功能丰富">
-    <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-    <title>百度脑图 - 便捷的思维编辑工具</title>
-    
+    <meta name="title" content="脑图 - 文件管理">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>脑图 - 我的文档</title>
+
     <script src="import.js?pack=index"></script>
 
-    <script>
-
-        $(function() {
-
-            var pattern = /(?:shareId|share_id)=(\w+)([&#]|$)/;
-            var match = pattern.exec(window.location) || pattern.exec(document.referrer);
-
-            if (match) {
-                window.location.href = 'viewshare.html?shareId=' + match[1];
-                return;
-            }
-
-            /* 初始化网盘使用的 APP 身份 */
-            fio.user.init({
-                apiKey: 'wiE55BGOG8BkGnpPs6UNtPbb'
-            });
-
-            var $a = $('p.login a').hide();
-
-            function loadingAnimate(on) {
-                if (on) {
-                    $('hr').addClass('loading');
-                    loadingAnimate.timer = setTimeout(function() {
-                        $('hr').addClass('animated');
-                    }, 660);
-                } else {
-                    clearTimeout(loadingAnimate.timer);
-                    $('hr').removeClass('loading animated');
-                }
-            }
-
-            loadingAnimate(true);
-
-            fio.user.check().then(function(user) {
-                if (user) {
-                    window.location.href = 'edit.html';
-                }
-                else {
-                    $a.fadeIn(800);
-                    loadingAnimate(false);
-                }
-            });
-            
-            $('p.login a').click(function() {
-                var urlparts = window.location.href.split('/');
-                urlparts.pop();
-                urlparts = urlparts.join('/');
-                fio.user.login({
-                    redirectUrl: urlparts + '/edit.html',
-                    remember: 7 * 24 * 60 * 60
-                });
-                loadingAnimate(true);
-            });
-
-            function preload(url) {
-                return new Promise(function(resolve, reject) {
-                    var img = new Image();
-                    img.onload = resolve;
-                    img.onerror = reject;
-                    img.src = url;
-                });
-            }
-
-            preload('ui/theme/default/images/indexbackground.jpg').then(function() {
-                $('div.background').addClass('loaded');
-            });
-        });
-
-    </script>
-
     <link href="favicon.ico" type="image/x-icon" rel="shortcut icon">
-    <link href="favicon.ico" type="image/x-icon" rel="apple-touch-icon-precomposed">
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body, html {
             margin: 0;
             padding: 0;
-            overflow: hidden;
             height: 100%;
-            font-size: 0;
-            line-height: 0;
-            z-index: -2;
+            font-family: "Helvetica Neue", "Microsoft YaHei", "PingFang SC", sans-serif;
+            background: #f2f4f7;
+            color: #333;
+            font-size: 14px;
         }
 
-        body {
-            background: #99806B;
-            overflow: auto;
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 24px 16px 48px;
         }
 
-        ::-webkit-selection {
-            background: #FFEFEF;
-            color: #4A4F5D;
-        }
-        ::-moz-selection {
-            background: #FFEFEF;
-            color: #4A4F5D;
-        }
-        ::-ms-selection {
-            background: #FFEFEF;
-            color: #4A4F5D;
-        }
-        ::selection {
-            background: #FFEFEF;
-            color: #4A4F5D;
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
         }
 
-        div.background {
-            opacity: 0;
-            display: block;
-            background: url(ui/theme/default/images/indexbackground.jpg) no-repeat;
-            background-size: cover;
-            position: absolute;
-            z-index: -1;
-            left: -10px;
-            top: -10px;
-            right: -10px;
-            bottom: -10px;
-            -webkit-filter: blur(5px);
-            -moz-filter: blur(5px);
-            -mz-filter: blur(5px);
-            -o-filter: blur(5px);
-            filter: url(ui/theme/default/images/blur.svg#blur);
-            filter: blur(5px);
-            -webkit-transition: opacity 1.5s ease;
-            transition: opacity 1.5s ease;
-        }
-
-        div.background.loaded {
-            opacity: 1;
-        }
-
-        h1:before {
-            content: ' ';
-            display: block;
-            position: absolute;
-            top: 0;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(0, 0, 0, .5);
-            z-index: -1;
-        }
-
-        h1, p {
-            font-weight: 100;
-            font-family: Arial, "Microsoft Yahei", "Heiti SC",  sans-serif;
-            text-align: center;
-            -webkit-font-smoothing: antialiased;
-            -moz-osx-font-smoothing: grayscale;
-        }
-
-        h1 {
+        .page-header h1 {
+            font-size: 22px;
             margin: 0;
-            margin-top: 100px;
-            color: white;
-            font-size: 50px;
-            line-height: 1.4em;
+            font-weight: 600;
         }
 
-        h1 span {
-            font-size: 0.6em;
-        }
-
-        p span {
-            font-size: 12px;
-            display: block;
-            margin-top: 30px;
-            color: rgba(255, 255, 255, .7);
-            text-shadow: 0 0 1px rgba(0, 0, 0, .5);
-        }
-
-        hr {
-            height: 0;
-            border: none;
-            border-bottom: 1px solid #F98183;
-            width: 110px;
-            margin: 40px auto;
-            -webkit-transition: -webkit-transform 0.66s ease;
-            transition: transform 0.66s ease;
-            -webkit-backface-visibility: hidden;
-        }
-
-        hr.loading {
-            -webkit-transform: translate3d(100px, 0, 0);
-            transform: translate3d(100px, 0, 0);
-        }
-
-        hr.animated {
-            -webkit-animation: slide 1.33s ease-in-out infinite alternate;
-            animation: slide 1.33s ease-in-out infinite alternate;
-        }
-
-        @-webkit-keyframes slide {
-            0% { 
-                -webkit-transform: translate3d(100px, 0, 0);
-                transform: translate3d(100px, 0, 0); 
-            }
-            100% { 
-                -webkit-transform: translate3d(-100px, 0, 0);
-                transform: translate3d(-100px, 0, 0); 
-            }
-        }
-
-        @keyframes slide {
-            0% { 
-                -webkit-transform: translate3d(100px, 0, 0);
-                transform: translate3d(100px, 0, 0); 
-            }
-            100% { 
-                -webkit-transform: translate3d(-100px, 0, 0);
-                transform: translate3d(-100px, 0, 0); 
-            }
-        }
-
-        p.description {
-            color: #CCC;
-            font-size: 20px;
-            line-height: 1.8em;
-        }
-
-        p.login a {
+        .page-header h1 .logo-dot {
             display: inline-block;
-            width: 200px;
-            height: 60px;
-            background: #F98183;
-            font-size: 24px;
-            line-height: 60px;
-            text-align: center;
-            border-radius: 30px;
-            color: white;
-            text-shadow: 0 1px 0 #F8474F;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #37a0d3;
+            margin-right: 8px;
+        }
+
+        .toolbar {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            display: inline-block;
+            border: 1px solid #d0d7de;
+            background: #fff;
+            color: #333;
+            border-radius: 6px;
+            padding: 6px 14px;
+            font-size: 13px;
             cursor: pointer;
-            position: relative;
-            overflow: hidden;
-            margin-top: 50px;
-            -webkit-user-select: none;
-            -moz-user-select: none;
-            -mz-user-select: none;
+            text-decoration: none;
+            line-height: 1.5;
             user-select: none;
         }
 
-        p.login a:active {
-            background: #FF6161;
-            -webkit-transform: scale(0.95);
-            transform: scale(0.95);
+        .btn:hover {
+            background: #f6f8fa;
         }
 
-        p.login a:before {
-            content: ' ';
-            display: block;
-            background: rgba(255, 255, 255, .2);
-            position: absolute;
-            left: 0;
-            top: 0;
-            right: 0;
-            bottom: 0;
-            border-radius: 30px;
-            transform: scale(0, 1);
-            -webkit-transform: scale(0, 1);
-            transition: transform 0.3s ease;
-            -webkit-transition: -webkit-transform 0.3s ease;
+        .btn.primary {
+            background: #37a0d3;
+            border-color: #37a0d3;
+            color: #fff;
         }
 
-        p.login a:hover:before {
-            transform: scale(1, 1);
-            -webkit-transform: scale(1, 1);
+        .btn.primary:hover {
+            background: #2e8fbd;
         }
-    
+
+        .btn.danger {
+            color: #c0392b;
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            padding: 10px 14px;
+            background: #fff;
+            border: 1px solid #e5e9ef;
+            border-radius: 8px 8px 0 0;
+            font-size: 13px;
+        }
+
+        .breadcrumb a {
+            color: #37a0d3;
+            text-decoration: none;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 4px;
+        }
+
+        .breadcrumb a:hover {
+            background: #eef6fb;
+        }
+
+        .breadcrumb .spliter {
+            color: #b6bec9;
+            margin: 0 4px;
+        }
+
+        .breadcrumb .current {
+            padding: 2px 4px;
+            color: #555;
+        }
+
+        .file-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 1px solid #e5e9ef;
+            border-top: none;
+            border-radius: 0 0 8px 8px;
+            overflow: hidden;
+        }
+
+        .file-table th, .file-table td {
+            text-align: left;
+            padding: 10px 14px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+
+        .file-table th {
+            font-size: 12px;
+            color: #8a94a3;
+            font-weight: 500;
+            background: #fafbfc;
+        }
+
+        .file-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .file-table tbody tr {
+            cursor: default;
+        }
+
+        .file-table tbody tr:hover {
+            background: #f7fafd;
+        }
+
+        .file-name {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-icon {
+            width: 26px;
+            height: 26px;
+            border-radius: 6px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            color: #fff;
+            font-weight: 700;
+        }
+
+        .file-icon.km {
+            background: #f5a623;
+        }
+
+        .file-icon.other {
+            background: #9aa7b5;
+        }
+
+        .file-icon.dir {
+            background: #58a9dc;
+        }
+
+        .file-name .name-text {
+            word-break: break-all;
+        }
+
+        .file-actions {
+            white-space: nowrap;
+        }
+
+        .file-actions a {
+            color: #37a0d3;
+            text-decoration: none;
+            margin-right: 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+
+        .file-actions a:hover {
+            text-decoration: underline;
+        }
+
+        .file-actions a.del {
+            color: #c0392b;
+        }
+
+        .muted {
+            color: #8a94a3;
+            font-size: 12px;
+        }
+
+        .empty {
+            text-align: center;
+            color: #8a94a3;
+            padding: 48px 0 !important;
+        }
+
+        .storage-tip {
+            margin-top: 14px;
+            color: #a4adb8;
+            font-size: 12px;
+            text-align: center;
+        }
     </style>
 </head>
 <body>
-    <div class="background"></div>
-    <h1>百度脑图 <br/> <span>控制创意，如此简单</span></h1>
-    <hr /> 
-    <p class="description">
-        免安装 云存储 易分享<br/>
-        舒适的体验 丰富的功能<br/>
-    </p>
-    <p class="login">
-        <a>马上开启</a>
-        <span>使用百度账号登录</span>
-    </p>
-</body>
 
-<!--Baidu Tongji Code-->
-<script type="text/javascript">
-if (document.domain == 'naotu.baidu.com') {
-    var _bdhmProtocol = (("https:" == document.location.protocol) ? " https://" : " http://");
-    document.write(unescape("%3Cscript src='" + _bdhmProtocol + "hm.baidu.com/h.js%3F0703917f224067c887f3664479a03887' type='text/javascript'%3E%3C/script%3E"));
-}
+<div class="container">
+    <div class="page-header">
+        <h1><span class="logo-dot"></span>我的文档</h1>
+        <div class="toolbar">
+            <a class="btn primary" id="btn-new">＋ 新建脑图</a>
+            <a class="btn" id="btn-mkdir">新建文件夹</a>
+            <a class="btn" id="btn-import">导入文件</a>
+            <input type="file" id="import-input" multiple style="display:none">
+        </div>
+    </div>
+
+    <div class="breadcrumb" id="breadcrumb"></div>
+    <table class="file-table">
+        <thead>
+            <tr>
+                <th style="width:55%">名称</th>
+                <th style="width:20%">修改时间</th>
+                <th style="width:10%">大小</th>
+                <th style="width:15%">操作</th>
+            </tr>
+        </thead>
+        <tbody id="file-list">
+            <tr><td class="empty" colspan="4">加载中...</td></tr>
+        </tbody>
+    </table>
+
+    <p class="storage-tip">所有脑图保存在本浏览器的本地存储（IndexedDB）中，无需登录，无需服务器。清除浏览器数据会删除保存的脑图，请及时导出备份。</p>
+</div>
+
+<script>
+(function() {
+
+    var BASE = fio.local.BASE;
+    var currentDir = BASE;
+
+    var TEXT_EXTENSIONS = ['.km', '.json', '.txt', '.md', '.mm'];
+
+    var $breadcrumb = $('#breadcrumb');
+    var $list = $('#file-list');
+
+    /* ---------------- 路径与格式 ---------------- */
+
+    function normalize(path) {
+        return fio.local.normalize(path);
+    }
+
+    function isTextFile(filename) {
+        var ext = fio.file.anlysisPath(filename).extension;
+        return ext && TEXT_EXTENSIONS.indexOf(ext.toLowerCase()) != -1;
+    }
+
+    function formatSize(size) {
+        if (size == null) return '-';
+        if (size < 1024) return size + ' B';
+        if (size < 1024 * 1024) return (size / 1024).toFixed(1) + ' KB';
+        return (size / 1024 / 1024).toFixed(2) + ' MB';
+    }
+
+    function formatTime(time) {
+        if (!time) return '-';
+        var d = new Date(time);
+        function pad(n) {
+            return n < 10 ? '0' + n : n;
+        }
+        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) +
+            ' ' + pad(d.getHours()) + ':' + pad(d.getMinutes());
+    }
+
+    function showError(e) {
+        var msg = (e && (e.message || e.error_msg)) || '未知错误';
+        alert('操作失败：' + msg);
+    }
+
+    /* ---------------- 渲染 ---------------- */
+
+    function renderBreadcrumb() {
+        $breadcrumb.empty();
+        var home = $('<a></a>').text('我的文档').data('path', BASE).appendTo($breadcrumb);
+        var rest = currentDir.substr(BASE.length);
+        var parts = rest.split('/');
+        var processPath = BASE;
+        parts.forEach(function(part) {
+            if (!part) return;
+            processPath += '/' + part;
+            $breadcrumb.append('<span class="spliter">/</span>');
+            if (processPath == currentDir) {
+                $breadcrumb.append('<span class="current"></span>').find('.current:last').text(part);
+            } else {
+                $('<a></a>').text(part).data('path', processPath).appendTo($breadcrumb);
+            }
+        });
+    }
+
+    function renderList(files) {
+        $list.empty();
+
+        if (!files.length) {
+            $list.append('<tr><td class="empty" colspan="4">此目录为空，点击右上角「新建脑图」开始创建</td></tr>');
+            return;
+        }
+
+        files.sort(function(a, b) {
+            if (a.isDir != b.isDir) return a.isDir ? -1 : 1;
+            return new Date(b.modifyTime) - new Date(a.modifyTime);
+        });
+
+        files.forEach(function(file) {
+            var info = fio.file.anlysisPath(file.path);
+            var $tr = $('<tr></tr>').appendTo($list);
+            var $name = $('<td></td>').addClass('file-name').appendTo($tr);
+
+            var $icon = $('<span class="file-icon"></span>');
+            if (file.isDir) {
+                $icon.addClass('dir').text('D');
+            } else if (info.extension == '.km' || info.extension == '.json') {
+                $icon.addClass('km').text('KM');
+            } else {
+                $icon.addClass('other').text((info.extension || '?').substr(1, 3).toUpperCase());
+            }
+            $name.append($icon);
+            $name.append($('<span class="name-text"></span>').text(file.filename));
+
+            $('<td></td>').addClass('muted').text(formatTime(file.modifyTime)).appendTo($tr);
+            $('<td></td>').addClass('muted').text(file.isDir ? '-' : formatSize(file.size)).appendTo($tr);
+
+            var $actions = $('<td class="file-actions"></td>').appendTo($tr);
+            if (file.isDir) {
+                $('<a></a>').text('打开').click(function() {
+                    listDir(file.path);
+                }).appendTo($actions);
+            } else {
+                $('<a></a>').text('打开').click(function() {
+                    openFile(file.path);
+                }).appendTo($actions);
+            }
+            $('<a></a>').text('重命名').click(function() {
+                renameEntry(file);
+            }).appendTo($actions);
+            if (!file.isDir) {
+                $('<a></a>').text('下载').click(function() {
+                    downloadFile(file);
+                }).appendTo($actions);
+            }
+            $('<a class="del"></a>').text('删除').click(function() {
+                deleteEntry(file);
+            }).appendTo($actions);
+
+            $tr.dblclick(function() {
+                if (file.isDir) listDir(file.path);
+                else openFile(file.path);
+            });
+        });
+    }
+
+    /* ---------------- 数据操作 ---------------- */
+
+    function listDir(path) {
+        return fio.file.list({
+            path: path
+        }).then(function(files) {
+            currentDir = normalize(path);
+            renderBreadcrumb();
+            renderList(files);
+        })['catch'](showError);
+    }
+
+    function openFile(path) {
+        window.location.href = 'edit.html?file=' + encodeURIComponent(path);
+    }
+
+    function newMindmap() {
+        var name = prompt('请输入脑图名称：', '未命名脑图');
+        if (!name) return;
+        if (!/\.km$/i.test(name)) name += '.km';
+        var path = fio.local.joinPath(currentDir, name);
+
+        var content = JSON.stringify({
+            data: {
+                id: 'root',
+                created: +new Date(),
+                text: name.replace(/\.km$/i, ''),
+                expandState: 'expand'
+            },
+            children: [],
+            template: 'default',
+            theme: 'fresh-blue',
+            version: '1.4.3'
+        });
+
+        fio.file.write({
+            path: path,
+            content: content,
+            ondup: fio.file.DUP_FAIL
+        }).then(function() {
+            openFile(path);
+        })['catch'](function(e) {
+            showError(new Error('已存在同名文件'));
+        });
+    }
+
+    function mkdir() {
+        var name = prompt('请输入文件夹名称：', '新建文件夹');
+        if (!name) return;
+        fio.file.mkdir({
+            path: fio.local.joinPath(currentDir, name)
+        }).then(function() {
+            listDir(currentDir);
+        })['catch'](function() {
+            showError(new Error('已存在同名目录'));
+        });
+    }
+
+    function renameEntry(file) {
+        var newName = prompt('请输入新名称：', file.filename);
+        if (!newName || newName == file.filename) return;
+
+        var info = fio.file.anlysisPath(file.filename);
+        var newInfo = fio.file.anlysisPath(newName);
+        if (info.extension != newInfo.extension) {
+            alert('不能修改文件扩展名');
+            return;
+        }
+
+        var newPath = fio.local.joinPath(fio.file.anlysisPath(file.path).parentPath, newName);
+        fio.file.move({
+            path: file.path,
+            newPath: newPath,
+            ondup: fio.file.DUP_FAIL
+        }).then(function() {
+            listDir(currentDir);
+        })['catch'](function() {
+            showError(new Error('目标名称已存在'));
+        });
+    }
+
+    function deleteEntry(file) {
+        if (!confirm('确定要把「' + file.filename + '」移入回收站吗？')) return;
+        fio.file.mkdir({
+            path: BASE + '/.recycle'
+        }).then(function() {
+            return fio.file.move({
+                path: file.path,
+                newPath: BASE + '/.recycle/' + file.filename,
+                ondup: fio.file.DUP_RENAME
+            });
+        }).then(function() {
+            listDir(currentDir);
+        })['catch'](showError);
+    }
+
+    function downloadFile(file) {
+        fio.file.read({
+            path: file.path
+        }).then(function(loaded) {
+            var content = loaded.data.content;
+            var blob;
+            if (content instanceof Blob) {
+                blob = content;
+            } else {
+                blob = new Blob([content], {
+                    type: 'application/octet-stream'
+                });
+            }
+            saveBlob(blob, file.filename);
+        })['catch'](showError);
+    }
+
+    function saveBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function() {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }, 1000);
+    }
+
+    function importFiles(domFiles) {
+        var chain = Promise.resolve();
+        [].forEach.call(domFiles, function(domfile) {
+            chain = chain.then(function() {
+                var path = fio.local.joinPath(currentDir, domfile.name);
+                if (isTextFile(domfile.name)) {
+                    return domfile.text ? domfile.text() : readAsText(domfile);
+                }
+                return Promise.resolve(domfile);
+            }).then(function(content) {
+                return fio.file.write({
+                    path: path,
+                    content: content,
+                    ondup: fio.file.DUP_RENAME
+                });
+            });
+        });
+        return chain.then(function() {
+            listDir(currentDir);
+        })['catch'](showError);
+    }
+
+    function readAsText(domfile) {
+        return new Promise(function(resolve, reject) {
+            var reader = new FileReader();
+            reader.onload = function() {
+                resolve(reader.result);
+            };
+            reader.onerror = function() {
+                reject(reader.error);
+            };
+            reader.readAsText(domfile);
+        });
+    }
+
+    /* ---------------- 事件绑定 ---------------- */
+
+    $breadcrumb.delegate('a', 'click', function(e) {
+        listDir($(e.target).data('path'));
+    });
+
+    $('#btn-new').click(newMindmap);
+    $('#btn-mkdir').click(mkdir);
+    $('#btn-import').click(function() {
+        $('#import-input').val('').click();
+    });
+    $('#import-input').on('change', function() {
+        if (this.files.length) importFiles(this.files);
+    });
+
+    /* ---------------- 启动 ---------------- */
+
+    listDir(BASE);
+
+})();
 </script>
+
+</body>
 </html>

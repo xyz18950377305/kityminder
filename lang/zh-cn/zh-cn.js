@@ -198,7 +198,7 @@ KityMinder.LANG['zh-cn'] = {
 
         'menu': {
 
-            'mainmenutext': '百度脑图', // 主菜单按钮文本
+            'mainmenutext': '脑图', // 主菜单按钮文本
 
             'newtab': '新建',
             'opentab': '打开',
@@ -208,7 +208,7 @@ KityMinder.LANG['zh-cn'] = {
             'helptab': '帮助',
             'feedbacktab': '反馈',
             'recenttab': '最近使用',
-            'netdisktab': '百度云存储',
+            'netdisktab': '我的文档',
             'localtab': '本地文件',
             'drafttab': '草稿箱',
             'downloadtab': '导出到本地',
@@ -227,6 +227,8 @@ KityMinder.LANG['zh-cn'] = {
         },
 
         'mydocument': '我的文档',
+
+        'gotomanager': '打开文件管理',
         'emptydir': '目录为空！',
         'pickfile': '选择文件...',
         'acceptfile': '支持的格式：{0}',
@@ -339,7 +341,7 @@ KityMinder.LANG['zh-cn'] = {
         'daysago': '{0} 天前',
         'longago': '很久之前',
 
-        'redirect': '您正在打开连接 {0}，百度脑图不能保证连接的安全性，是否要继续？',
+        'redirect': '您正在打开连接 {0}，脑图不能保证连接的安全性，是否要继续？',
         'navigator': '导航器',
 
         'unsavedcontent': '当前文件还没有保存到网盘：\n\n{0}\n\n虽然未保存的数据会缓存在草稿箱，但是清除浏览器缓存会导致草稿箱清除。',

@@ -56,15 +56,13 @@ KityMinder.registerUI('menu/save/download', function(minder) {
 
         minder.exportData(protocol.name, options).then(function(data) {
 
-            if (protocol.name == 'freemind') return;
-
             switch (protocol.dataType) {
                 case 'text':
                     return doDownload(buildDataUrl(mineType, data), filename, 'text');
                 case 'base64':
                     return doDownload(data, filename, 'base64');
                 case 'blob':
-                    return null;
+                    return saveBlob(data, filename);
             }
 
             return null;
@@ -79,68 +77,48 @@ KityMinder.registerUI('menu/save/download', function(minder) {
         });
     }
     function doDownload(url, filename, type) {
-        var stamp = +new Date() * 1e5 + Math.floor(Math.random() * (1e5 - 1));
+        var blob;
 
-        stamp = stamp.toString(36);
-
-        var ret = new Promise(function(resolve, reject) {
-            var ticker = 0;
-            var MAX_TICK = 30;
-            var interval = 1000;
-
-            function check() {
-                if (document.cookie.indexOf(stamp + '=1') != -1) return resolve([stamp, ticker]);
-                if (++ticker > MAX_TICK) {
-                    resolve([stamp, ticker]);
-                }
-                setTimeout(check, interval);
-            }
-
-            setTimeout(check, interval);
-        });
-
-        var content = url.split(',')[1];
-
-        var $form = $('<form></form>').attr({
-            'action': 'download.php',
-            'method': 'POST',
-            'accept-charset': 'utf-8'
-        });
-
-        var $content = $('<input />').attr({
-            name: 'content',
-            type: 'hidden',
-            value: decodeURIComponent(content)
-        }).appendTo($form);
-
-        var $type = $('<input />').attr({
-            name: 'type',
-            type: 'hidden',
-            value: type
-        }).appendTo($form);
-
-        var $filename = $('<input />').attr({
-            name: 'filename',
-            type: 'hidden',
-            value: filename
-        }).appendTo($form);
-
-        if (kity.Browser.ie) {
-            $('<input name="iehack" value="1" />').appendTo($form);
-        }
-        $('<input name="stamp" />').val(stamp).appendTo($form);
-
-        var netdisk = minder.getUI('menu/save/netdisk');
-        if (netdisk) {
-            netdisk.mute = true;
-            setTimeout(function() {
-                netdisk.mute = false;
-            }, 1000);
+        if (type == 'base64') {
+            blob = dataUrlToBlob(url);
+        } else {
+            blob = new Blob([decodeURIComponent(url.split(',')[1])], {
+                type: 'text/plain; charset=utf-8'
+            });
         }
 
-        $form.appendTo('body').submit().remove();
+        saveBlob(blob, filename);
 
-        return ret;
+        return Promise.resolve(null);
+    }
+
+    /* dataURL 转 Blob（PNG 等二进制导出） */
+    function dataUrlToBlob(dataUrl) {
+        var parts = dataUrl.split(',');
+        var mimeMatch = /data:([^;]+)/.exec(parts[0]);
+        var mime = (mimeMatch && mimeMatch[1]) || 'application/octet-stream';
+        var binary = atob(parts[1]);
+        var buffer = new Uint8Array(binary.length);
+        for (var i = 0; i < binary.length; i++) {
+            buffer[i] = binary.charCodeAt(i);
+        }
+        return new Blob([buffer], {
+            type: mime
+        });
+    }
+
+    /* 纯前端保存文件，无需服务器参与 */
+    function saveBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(function() {
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }, 1000);
     }
 
     function buildDataUrl(mineType, data) {

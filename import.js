@@ -14,13 +14,13 @@
         { path: 'lib/jquery.transit.min.js',            pack: 'edit|share|m-share' },
         { path: 'lib/jquery.blob.js',                   pack: 'edit' },
         { path: 'lib/zip.js',                           pack: 'edit' },
+        { path: 'lib/exporter.js',                      pack: 'edit' },
         { path: 'lib/ZeroClipboard.min.js',             pack: 'edit' },
         { path: 'lib/qrcode.js',                        pack: 'edit' },
         { path: 'lib/fui/dev-lib/jhtmls.min.js',        pack: 'edit|share|m-share' },
         { path: 'lib/fui/dist/fui.all.js',              pack: 'edit|share|m-share' },
         { path: 'lib/fio/src/fio.js',                   pack: 'index|edit' },
-        { path: 'lib/fio/provider/netdisk/oauth.js',    pack: 'index|edit' },
-        { path: 'lib/fio/provider/netdisk/netdisk.js',  pack: 'edit' },
+        { path: 'lib/local-fs.js',                      pack: 'index|edit' },
         { path: 'lib/marked/lib/marked.js',             pack: 'edit|share' },
         { path: 'lib/bower/codemirror/lib/codemirror.js',               pack: 'edit' },
         { path: 'lib/bower/codemirror/mode/xml/xml.js',                 pack: 'edit' },
@@ -32,6 +32,7 @@
         { path: 'lib/bower/codemirror/mode/gfm/gfm.js',                 pack: 'edit' },
 
         /* Kity 依赖库 */
+        { path: 'lib/svg-polyfill.js',                  pack: 'edit|share|m-share' },
         { path: 'lib/kity/dist/kity.js',                pack: 'edit|share|m-share' },
 
         /* 核心代码 */
@@ -164,9 +165,6 @@
         /* 视野导航 */
         { path: 'ui/nav.js',                            pack: 'edit|share' },
 
-        /* UI Top Bar */
-        { path: 'ui/topbar/moreservice.js',             pack: 'edit|share'},
-
         /* UI 菜单 */
         { path: 'ui/menu/menu.js',                      pack: 'edit|share' },
         { path: 'ui/menu/header.js',                    pack: 'edit|share' },
@@ -187,11 +185,6 @@
         { path: 'ui/menu/save/netdisk.js',              pack: 'edit' },
         { path: 'ui/menu/save/download.js',             pack: 'edit|share' },
 
-        /* UI 菜单 - 分享 */
-        { path: 'ui/menu/share/share.js',               pack: 'edit' },
-        { path: 'ui/menu/share/view.js',                pack: 'share' },
-        { path: 'ui/menu/share/m-share.js',             pack: 'm-share' },
-
         /* UI 菜单 - 帮助 */
         { path: 'ui/menu/help/help.js',                 pack: 'edit|share'},
         { path: 'ui/menu/help/feedback.js',             pack: 'edit|share'},
@@ -202,8 +195,6 @@
         { path: 'ui/topbar/user.js',                    pack: 'edit' },
         { path: 'ui/topbar/feedback.js',                pack: 'edit|share' },
         { path: 'ui/topbar/search.js',                  pack: 'edit|share' },
-        { path: 'ui/topbar/switch-view.js',             pack: 'm-share' },
-        { path: 'ui/topbar/m-logo.js',                  pack: 'm-share' },
         { path: 'ui/topbar/title.js',                   pack: 'edit|share|m-share' },
 
         /* UI Ribbon */

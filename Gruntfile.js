@@ -32,12 +32,12 @@ module.exports = function(grunt) {
         ' * ====================================================\n' +
         ' */\n\n';
 
-    var packs = ['index', 'edit', 'share', 'm-share'];
+    var packs = ['index', 'edit'];
     var sources = require('./import.js');
     var srcPath = 'src/';
     var distPath = 'dist/';
 
-    var distPages = ['index', 'edit', 'viewshare', 'm-share'].map(function(name) {
+    var distPages = ['index', 'edit'].map(function(name) {
         return distPath + name + '.html';
     });
 
@@ -66,7 +66,7 @@ module.exports = function(grunt) {
         // Metadata.
         pkg: grunt.file.readJSON('package.json'),
 
-        clean: ['dist', 'native-support/upload/', 'native-support/src/tmp/'],
+        clean: ['dist'],
 
         concat: concatConfigs,
 
@@ -95,15 +95,12 @@ module.exports = function(grunt) {
                         'ui/theme/**/images/*',
                         'lang/**/*',
                         'static/**/*',
-                        'native-support/**/*',
                         'lib/ZeroClipboard.swf',
                         'lib/inflate.js',
                         'lib/source-map.min.js',
                         'index.html',
                         'edit.html',
-                        'viewshare.html',
-                        'm-share.html',
-                        'download.php'
+                        'import.js'
                     ],
                     dest: distPath
                 }]

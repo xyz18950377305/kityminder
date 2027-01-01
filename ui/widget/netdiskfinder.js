@@ -87,7 +87,8 @@ KityMinder.registerUI('widget/netdiskfinder', function(minder) {
         minder.on('uiready', function() {
             var $user = minder.getUI('topbar/user');
             $user.requireLogin($container);
-            fio.user.on('login', function() {
+            /* 本地存储版：无需登录，直接列出文件 */
+            Promise.resolve(fio.user.check()).then(function() {
                 list();
             });
         });
