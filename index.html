@@ -78,31 +78,6 @@
             height: 40px;
         }
 
-        .page-topbar .topbar-actions a {
-            display: inline-block;
-            height: 40px;
-            line-height: 40px;
-            padding: 0 15px;
-            color: #cfd4dd;
-            font-size: 13px;
-            cursor: pointer;
-            text-decoration: none;
-        }
-
-        .page-topbar .topbar-actions a:hover {
-            color: white;
-            background: rgba(255, 255, 255, 0.08);
-        }
-
-        .page-topbar .topbar-actions a.primary {
-            background: hsl(0, 95%, 75%);
-            color: white;
-        }
-
-        .page-topbar .topbar-actions a.primary:hover {
-            background: hsl(0, 95%, 78%);
-        }
-
         /* 面板：仿 #main-menu 白色面板 */
         .page-panel {
             width: 760px;
@@ -133,25 +108,16 @@
             top: 61px;
         }
 
-        /* 补充：原版没有的操作图标（新建脑图/导入） */
+        /* 补充：原版没有的操作图标（新建脑图/导入），使用矢量图标保证清晰 */
         .page-panel .netdisk-finder .head .control .button.new-mind,
         .page-panel .netdisk-finder .head .control .button.import {
             background: none;
-            color: #717B94;
             cursor: pointer;
-            text-align: center;
         }
 
-        .page-panel .netdisk-finder .head .control .button.new-mind {
-            font-size: 18px;
-            line-height: 28px;
-        }
-
-        .page-panel .netdisk-finder .head .control .button.import {
-            width: auto;
-            padding: 0 10px;
-            font-size: 13px;
-            line-height: 28px;
+        .page-panel .netdisk-finder .head .control .button svg {
+            display: block;
+            margin: 4px auto 0;
         }
 
         /* 行尾操作链接（原版行内只有重命名按钮） */
@@ -199,10 +165,6 @@
 <div class="page-topbar">
     <a class="main-menu-btn-like" id="topbar-brand"><span class="fui-label">脑图</span></a>
     <span class="topbar-title">我的文档</span>
-    <div class="topbar-actions">
-        <a id="topbar-import">导入</a>
-        <a class="primary" id="topbar-new">＋ 新建脑图</a>
-    </div>
 </div>
 
 <div class="page-panel">
@@ -211,9 +173,9 @@
     <div class="netdisk-finder" id="finder">
         <div class="head">
             <div class="control">
-                <a class="button new-mind" id="btn-new" title="新建脑图">＋</a>
+                <a class="button new-mind" id="btn-new" title="新建脑图"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M12 5v14M5 12h14" stroke="#717B94" stroke-width="2" fill="none" stroke-linecap="round"/></svg></a>
                 <a class="button mkdir" id="btn-mkdir" title="新建文件夹"></a>
-                <a class="button import" id="btn-import" title="导入文件">导入</a>
+                <a class="button import" id="btn-import" title="导入文件"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#717B94" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v9M8.5 9.5L12 13l3.5-3.5"/><path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></a>
                 <a class="button recycle" id="btn-recycle" title="回收站"></a>
                 <a class="button recycle-clear" id="btn-recycle-clear" title="清空回收站"></a>
                 <input type="file" id="import-input" multiple style="display:none">
@@ -459,46 +421,86 @@
         window.location.href = 'edit.html?file=' + encodeURIComponent(path);
     }
 
-    function newMindmap() {
-        var name = prompt('请输入脑图名称：', '未命名脑图');
-        if (!name) return;
-        if (!/\.km$/i.test(name)) name += '.km';
-        var path = fio.local.joinPath(currentDir, name);
+    /* 行内新建（不弹窗）：脑图 / 文件夹直接在列表里命名 */
+    function startCreate(type) {
+        if (inRecycle) return;
+        if ($list.find('.renaming').length) return;
 
-        var content = JSON.stringify({
+        var isMind = type == 'mind';
+        var defaultName = isMind ? '未命名脑图' : '新建文件夹';
+
+        $list.find('li.empty').remove();
+
+        var finished = false;
+
+        var $li = $('<li class="file-list-item ' + (isMind ? 'file' : 'dir') + ' renaming"></li>');
+        $li.append('<span class="icon"></span>');
+        var $input = $('<input type="text">').val(defaultName).appendTo($li);
+        $li.prependTo($list);
+
+        setTimeout(function() {
+            $input[0].select();
+        });
+
+        $input.on('keydown', function(e) {
+            if (e.keyCode == 13) confirm();
+            if (e.keyCode == 27) {
+                e.stopPropagation();
+                cancel();
+            }
+        }).on('blur', confirm).on('click', function(e) {
+            e.stopPropagation();
+        });
+
+        function cancel() {
+            if (finished) return;
+            finished = true;
+            $li.remove();
+            listDir(currentDir);
+        }
+
+        function confirm() {
+            if (finished) return;
+            var name = $.trim($input.val());
+            if (!name) return cancel();
+            if (isMind && !/\.km$/i.test(name)) name += '.km';
+
+            var path = fio.local.joinPath(currentDir, name);
+            var op = isMind
+                ? fio.file.write({
+                    path: path,
+                    content: newMindmapContent(name),
+                    ondup: fio.file.DUP_FAIL
+                })
+                : fio.file.mkdir({
+                    path: path
+                });
+
+            op.then(function() {
+                finished = true;
+                listDir(currentDir);
+            })['catch'](function() {
+                $input.addClass('invalid-name');
+                setTimeout(function() {
+                    $input.removeClass('invalid-name');
+                }, 500);
+                $input[0].select();
+            });
+        }
+    }
+
+    function newMindmapContent(filename) {
+        return JSON.stringify({
             data: {
                 id: 'root',
                 created: +new Date(),
-                text: name.replace(/\.km$/i, ''),
+                text: filename.replace(/\.km$/i, ''),
                 expandState: 'expand'
             },
             children: [],
             template: 'default',
             theme: 'fresh-blue',
             version: '1.4.3'
-        });
-
-        fio.file.write({
-            path: path,
-            content: content,
-            ondup: fio.file.DUP_FAIL
-        }).then(function() {
-            /* 只刷新列表，不自动打开，留在管理页 */
-            listDir(currentDir);
-        })['catch'](function(e) {
-            showError(new Error('已存在同名文件'));
-        });
-    }
-
-    function mkdir() {
-        var name = prompt('请输入文件夹名称：', '新建文件夹');
-        if (!name) return;
-        fio.file.mkdir({
-            path: fio.local.joinPath(currentDir, name)
-        }).then(function() {
-            listDir(currentDir);
-        })['catch'](function() {
-            showError(new Error('已存在同名目录'));
         });
     }
 
@@ -593,27 +595,21 @@
     $nav.delegate('a', 'click', function(e) {
         var $target = $(e.target);
         if ($target.hasClass('dir-back')) {
-            if (inRecycle) {
-                listDir(BASE);
-            } else {
-                var parts = currentDir.split('/');
-                parts.pop();
-                parts.pop();
-                listDir(parts.join('/'));
-            }
+            /* 回到上一级目录（回收站返回「我的文档」） */
+            listDir(inRecycle ? BASE : fio.local.parentOf(currentDir));
             return;
         }
         var path = $target.data('path');
         if (path) listDir(path);
     });
 
-    $('#btn-new').click(newMindmap);
-    $('#topbar-new').click(newMindmap);
-    $('#btn-mkdir').click(mkdir);
-    $('#btn-import').click(function() {
-        $('#import-input').val('').click();
+    $('#btn-new').click(function() {
+        startCreate('mind');
     });
-    $('#topbar-import').click(function() {
+    $('#btn-mkdir').click(function() {
+        startCreate('dir');
+    });
+    $('#btn-import').click(function() {
         $('#import-input').val('').click();
     });
     $('#import-input').on('change', function() {

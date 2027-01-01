@@ -217,7 +217,7 @@ KityMinder.registerUI('menu/save/netdisk', function(minder) {
             $doc.save(doc);
             $doc.unlock();
 
-            //notice.info(msg || minder.getLang('ui.save_success', doc.title, file.modifyTime.toLocaleTimeString()));
+            notice.info(msg || minder.getLang('ui.save_success', doc.title, file.modifyTime.toLocaleTimeString()));
 
             setTimeout(function() {
                 $finder.list($finder.pwd(), true);

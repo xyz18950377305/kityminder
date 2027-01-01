@@ -243,24 +243,16 @@ KityMinder.registerUI('widget/notice', function(minder) {
 
     function zeroCopy($target) {
 
-        /* global ZeroClipboard:true */
-
-        if (window.ZeroClipboard) {
-            ZeroClipboard.config({
-                swfPath: 'lib/ZeroClipboard.swf',
-                hoverClass: 'hover',
-                activeClass: 'active'
-            });
-            var clip = new window.ZeroClipboard($target);
-            clip.on('ready', function() {
-                clip.on('aftercopy', function() {
-                    $error.hide();
-                    minder.getUI('topbar/feedback').click();
-                });
-            });
-        } else {
-            $target.remove();
-        }
+        /* 纯前端复制，替代原 Flash 方案（ZeroClipboard） */
+        $target.on('click', function() {
+            var textarea = document.getElementById($target.attr('data-clipboard-target'));
+            if (!textarea) return;
+            textarea.select();
+            try {
+                document.execCommand('copy');
+            } catch (ignore) {}
+            $error.hide();
+        });
     }
 
     return {
