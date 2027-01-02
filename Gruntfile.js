@@ -112,7 +112,7 @@ module.exports = function(grunt) {
             },
             mise: {
                 files: [{
-                    src: ['LICENSE', 'favicon.ico', 'README.md', 'CHANGELOG.md'],
+                    src: ['LICENSE', 'README.md', 'CHANGELOG.md'],
                     dest: distPath
                 }]
             }

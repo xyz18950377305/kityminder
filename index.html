@@ -9,8 +9,6 @@
     <script src="import.js?pack=index"></script>
 
     <link href="ui/theme/default/css/default.all.css" type="text/css" rel="stylesheet" />
-    <link href="favicon.ico" type="image/x-icon" rel="shortcut icon">
-
     <style>
         /* 页面骨架：仿编辑器顶栏 + 主菜单面板风格 */
         html, body {
@@ -43,18 +41,6 @@
 
         .page-topbar .main-menu-btn-like:hover {
             background-color: hsl(0, 95%, 80%);
-        }
-
-        .page-topbar .main-menu-btn-like:after {
-            content: ' ';
-            display: block;
-            position: absolute;
-            right: 18px;
-            top: 17px;
-            width: 0;
-            height: 0;
-            border: 6px solid;
-            border-color: white transparent transparent transparent;
         }
 
         .page-topbar .main-menu-btn-like .fui-label {
@@ -117,7 +103,28 @@
 
         .page-panel .netdisk-finder .head .control .button svg {
             display: block;
-            margin: 4px auto 0;
+            margin: 5px auto 0;
+        }
+
+        /* 「我的文档」家目录图标（替换原百度脑图 logo 图标） */
+        .page-panel .netdisk-finder .nav .my-document-svg {
+            display: inline-block;
+            width: 25px;
+            height: 25px;
+            vertical-align: middle;
+            position: relative;
+            top: 2px;
+        }
+
+        .page-panel .netdisk-finder .nav .my-document-svg svg {
+            display: block;
+            margin: 2px auto 0;
+        }
+
+        /* 回收站视图：隐藏不适用的新建/导入按钮，避免图标错位 */
+        .netdisk-finder.recycle-bin .head .control .button.new-mind,
+        .netdisk-finder.recycle-bin .head .control .button.import {
+            display: none;
         }
 
         /* 行尾操作链接（原版行内只有重命名按钮） */
@@ -237,7 +244,7 @@
 
         if (inRecycle) {
             $nav.append('<a class="dir-back" title="返回">Back</a>');
-            $nav.append('<span class="my-document"></span>');
+            $nav.append('<span class="my-document-svg" title="我的文档"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#717B94" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg></span>');
             $nav.append('<span class="spliter"></span>');
             $nav.append('<a data-path="' + RECYCLE + '">回收站</a>');
             $finder.addClass('recycle-bin');
@@ -249,7 +256,7 @@
         if (currentDir != BASE) {
             $nav.append('<a class="dir-back" title="返回">Back</a>');
         } else {
-            $nav.append('<span class="my-document" title="我的文档"></span>');
+            $nav.append('<span class="my-document-svg" title="我的文档"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#717B94" stroke-width="2" stroke-linejoin="round"><path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6z"/></svg></span>');
         }
 
         var rest = currentDir.substr(BASE.length);
@@ -298,8 +305,20 @@
             $li.append('<span class="icon"></span>');
             $li.append($('<span class="filename"></span>').text(file.filename));
 
-            /* 行内重命名按钮（原版样式） */
-            if (!inRecycle) {
+            var $actions = $('<span class="row-actions"></span>').appendTo($li);
+
+            if (inRecycle) {
+                /* 回收站：恢复 / 彻底删除 */
+                $('<a></a>').text('恢复').click(function(e) {
+                    e.stopPropagation();
+                    restoreEntry(file);
+                }).appendTo($actions);
+                $('<a class="del"></a>').text('彻底删除').click(function(e) {
+                    e.stopPropagation();
+                    purgeEntry(file);
+                }).appendTo($actions);
+            } else {
+                /* 行内重命名按钮（原版样式） */
                 var $rename = $('<a class="rename-button" title="重命名"></a>');
                 $rename.click(function(e) {
                     e.stopPropagation();
@@ -307,7 +326,6 @@
                 });
                 $li.append($rename);
 
-                var $actions = $('<span class="row-actions"></span>');
                 if (file.isDir) {
                     $('<a></a>').text('打开').click(function(e) {
                         e.stopPropagation();
@@ -325,11 +343,10 @@
                         }).appendTo($actions);
                     }
                 }
-                $('<a class="del"></a>').text(inRecycle ? '彻底删除' : '删除').click(function(e) {
+                $('<a class="del"></a>').text('删除').click(function(e) {
                     e.stopPropagation();
-                    inRecycle ? purgeEntry(file) : deleteEntry(file);
+                    deleteEntry(file);
                 }).appendTo($actions);
-                $li.append($actions);
             }
 
             $li.dblclick(function() {
@@ -448,7 +465,11 @@
                 e.stopPropagation();
                 cancel();
             }
-        }).on('blur', confirm).on('click', function(e) {
+        }).on('blur', function() {
+            /* 名字没改过就失焦：视为放弃，避免误建「未命名脑图.km」 */
+            if ($.trim($input.val()) == defaultName) cancel();
+            else confirm();
+        }).on('click', function(e) {
             e.stopPropagation();
         });
 
@@ -520,6 +541,24 @@
         if (!confirm('彻底删除「' + file.filename + '」？此操作不可恢复。')) return;
         fio.file['delete']({
             path: file.path
+        }).then(function() {
+            listDir(currentDir);
+        })['catch'](showError);
+    }
+
+    function restoreEntry(file) {
+        /* 恢复到删除前的位置；来源信息缺失时恢复到「我的文档」根目录 */
+        var targetParent = BASE;
+        if (file.origin && file.origin != RECYCLE) {
+            var originInfo = fio.file.anlysisPath(file.origin);
+            if (originInfo.parentPath && originInfo.parentPath != '/') {
+                targetParent = originInfo.parentPath.replace(/\/+$/, '');
+            }
+        }
+        fio.file.move({
+            path: file.path,
+            newPath: fio.local.joinPath(targetParent, file.filename),
+            ondup: fio.file.DUP_RENAME
         }).then(function() {
             listDir(currentDir);
         })['catch'](showError);
